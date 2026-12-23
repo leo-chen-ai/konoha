@@ -73,3 +73,13 @@ def test_sentence_tokenize_with_custom_period():
     expect = ["わんわん。「にゃ？」(にゃー）わんわん．", "「わおーん。」（犬より。）"]
     result = corpus.tokenize(DOCUMENT6)
     assert expect == result
+
+
+def test_literal_period_marker_in_document():
+    text = "値__PERIOD__。「一。二。」です。"
+    assert SentenceTokenizer().tokenize(text) == ["値__PERIOD__。", "「一。二。」です。"]
+
+
+def test_custom_period_in_marker():
+    tokenizer = SentenceTokenizer(period="_")
+    assert tokenizer.tokenize("「a_b」_c") == ["「a_b」_", "c"]

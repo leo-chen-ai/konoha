@@ -26,8 +26,20 @@ class SentenceTokenizer:
         return item.group(0).replace(self._period, SentenceTokenizer.PERIOD_SPECIAL)
 
     def tokenize(self, document: str) -> List[str]:
+        period_special = self.PERIOD_SPECIAL
+        if period_special in document or self._period in period_special:
+            # Restore only the placeholders inserted by this call.
+            period_special = next(
+                chr(i) for i in range(0xE000, 0x110000) if chr(i) not in document and chr(i) not in self._period
+            )
+
+        def replace_period(item: Match) -> str:
+            if period_special == self.PERIOD_SPECIAL:
+                return self.conv_period(item)
+            return item.group(0).replace(self._period, period_special)
+
         for pattern in self._patterns:
-            document = re.sub(pattern, self.conv_period, document)
+            document = re.sub(pattern, replace_period, document)
 
         result = []
         for line in document.split("\n"):
@@ -41,7 +53,6 @@ class SentenceTokenizer:
                 if not sentence:
                     continue
 
-                period_special = SentenceTokenizer.PERIOD_SPECIAL
                 sentence = sentence.replace(period_special, self._period)
                 result.append(sentence)
 
